@@ -1,3 +1,3 @@
-paxarc[django,fastapi,flask,starlette,test] @ git+https://github.com/dasante78/paxarc.git@6396bcdf7bf32048363226b579889721909772f8
+paxarc[django,fastapi,flask,starlette,test] @ git+https://github.com/dasante78/paxarc.git@0934290554f39bf6404edf3fb41ffa2f256d6888
 uvicorn>=0.30,<1
 pytest>=8,<10

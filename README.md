@@ -10,6 +10,7 @@ Use the [Python setup](#try-fastapi-in-two-terminals) or [Node setup](#node-setu
 
 | Application | Command | What you can verify |
 | --- | --- | --- |
+| [Protect case data, assistant actions and model spending](apps/actions/README.md) | `python -m apps.actions` | Share a rolling allowance across routes, verify a single approval and settle a model bill |
 | [Private documents and delegated jobs](apps/documents/README.md) | `python -m apps.documents` | Permissions, a local classifier, approval, a 429 for one agent and rollback |
 | [Inline export decisions](apps/documents/README.md#compare-an-inline-decision) | `python -m apps.documents.inline` | Learn a baseline, escalate unusual volume and compare shadow with enforced decisions |
 | [Django workspace quotas](apps/tenants/README.md) | `python -m apps.tenants` | Share limits across workers, isolate tenants and update limits without restarting |
