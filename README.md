@@ -4,6 +4,19 @@ Connect [Paxarc](https://github.com/dasante78/paxarc) to an HTTP application and
 
 **Start with [FastAPI](python/fastapi/README.md)** · [Choose a framework](#choose-a-framework) · [Inspect a review](python/fastapi/README.md#review-a-successful-report) · [Preview and reverse a restriction](adaptive/README.md)
 
+## Run a complete workflow
+
+Use the [Python setup](#try-fastapi-in-two-terminals) or [Node setup](#node-setup) below. These walkthroughs make requests, check the actual responses and exit automatically.
+
+| Application | Command | What you can verify |
+| --- | --- | --- |
+| [Private documents and delegated jobs](apps/documents/README.md) | `python -m apps.documents` | Permissions, a local classifier, approval, a 429 for one agent and rollback |
+| [Inline export decisions](apps/documents/README.md#compare-an-inline-decision) | `python -m apps.documents.inline` | Learn a baseline, escalate unusual volume and compare shadow with enforced decisions |
+| [Django workspace quotas](apps/tenants/README.md) | `python -m apps.tenants` | Share limits across workers, isolate tenants and update limits without restarting |
+| [Express sign-in](apps/sessions/README.md) | `npm run sessions` | Session isolation, a false positive and a local scoring callback |
+
+To review the events in your browser, [keep the synthetic workspace and open the private dashboard](apps/documents/README.md#investigate-the-two-jobs-locally). For an optional local model, see the [Ollama tutorial](python/fastapi/README.md#review-a-successful-report). Use [Docker](#run-fastapi-with-docker) for an isolated HTTP demo.
+
 ## Try FastAPI in two terminals
 
 Use Git, Python 3.11 or later and a POSIX shell. All commands start at the repository root unless they include a clone step.

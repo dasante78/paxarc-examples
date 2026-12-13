@@ -13,7 +13,8 @@
     "hono": "node node/hono/app.js",
     "build:next": "next build node/nextjs --webpack",
     "next": "node node/nextjs/app.js",
-    "test": "node --test tests/node.test.js"
+    "sessions": "node apps/sessions/demo.js",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@paxarc/basic": "file:.vendor/paxarc/sdk/js",

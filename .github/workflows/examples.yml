@@ -19,6 +19,9 @@ jobs:
       - run: python -m python.fastapi.review
       - run: python -m python.reviewers.ensemble
       - run: python -m adaptive.walkthrough
+      - run: python -m apps.documents
+      - run: python -m apps.documents.inline
+      - run: python -m apps.tenants
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 10
