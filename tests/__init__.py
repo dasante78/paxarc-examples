@@ -1,1 +1,0 @@
-"""Exercise the local examples."""

@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+const base = "http://127.0.0.1:" + (process.argv[2] === "js" ? "8041" : "8040");
+const health = async () => assert.deepEqual(await (await fetch(base + "/health")).json(), {ok: true});
+const post = (path, headers) => fetch(base + "/_arcade/" + path, {method: "POST", headers});
+await health();
+const state = await (await post("start", {"X-Arcade-Game": "relay"})).json();
+const headers = {"X-Arcade-Token": state.token, "X-Arcade-Cell": "1"};
+assert.equal((await (await post("move", headers)).json()).moves, 1);
+assert.equal((await post("move", headers)).status, 409);
+await health();
+console.log("One move accepted, replay rejected, health unchanged. Check the server for one paxarc.play.");

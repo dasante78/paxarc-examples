@@ -1,8 +1,0 @@
-*
-!requirements.txt
-!python/
-!python/fastapi/
-!python/fastapi/app.py
-!python/__init__.py
-python/**/__pycache__/
-python/**/*.pyc
