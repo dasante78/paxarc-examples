@@ -29,4 +29,4 @@ assert.equal((await (await post("move", headers)).json()).moves, 1);
 assert.equal((await post("move", headers)).status, 409);
 assert.equal((await post("redeem", {"X-Recovery-Code": "fixture"})).status, 403);
 await health();
-console.log("Health unchanged. Expect three visits, three labyrinth reads, one honeytoken, one play and no canary.");
+console.log("Health unchanged. Expect three visits, three labyrinth reads, one honeypot, one play and no canary.");

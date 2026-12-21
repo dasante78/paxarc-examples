@@ -19,7 +19,7 @@ install_decoy(
     service="example-fastapi",
     path=os.environ["PAXARC_PATH"],
     labyrinth=True,
-    honeytokens=True,
+    honeypots=True,
     notice_path=os.getenv("PAXARC_NOTICE_PATH"),
     webhook=os.getenv("PAXARC_WEBHOOK") or None,
 )
