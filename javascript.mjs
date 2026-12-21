@@ -4,6 +4,7 @@ import {installDecoy} from "@paxarc/basic";
 const decoy = installDecoy({
   service: "example-node",
   path: process.env.PAXARC_PATH,
+  timelines: true,
   changelog: true,
   ghostPaths: ["/fixture-v1/archive", "/fixture-v1/report"],
   labyrinth: true,

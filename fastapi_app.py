@@ -18,6 +18,7 @@ install_decoy(
     app,
     service="example-fastapi",
     path=os.environ["PAXARC_PATH"],
+    timelines=True,
     changelog=True,
     ghost_paths=["/fixture-v1/archive", "/fixture-v1/report"],
     labyrinth=True,
