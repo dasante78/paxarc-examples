@@ -6,7 +6,7 @@ Both apps connect [AI Detect](https://paxarc.com/ai-detect/) to [SessionGuard](h
 
 Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable the optional decoys, puzzle completion alerts and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
 
-Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.12 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.13 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
 
 ```sh
 unset PAXARC_WEBHOOK
@@ -49,14 +49,20 @@ The check also reads the generated key from the synthetic record. The local `/fi
 
 The same check sends six POST requests for billing, billing again, export, keys, roles and roles again. The fourth distinct denial produces one `paxarc.permission_probe` warning. Expect the fixed action names, a count of four, a temporary group label and no decoy timeline or raw identifiers. The unrelated 404 stays quiet. Restart between runs to clear the cooldown.
 
+## Verify bulk access
+
+The loopback examples count successful sample report responses using [VolumeMonitor](https://github.com/dasante78/paxarc/blob/main/DETECT.md#successful-exports-and-bulk-reads). The second 14-byte response triggers one `paxarc.bulk_access` record for two reads and 28 bytes. The report still returns 200. In enforce mode the later guard denial produces no additional successful read. The threshold of two is only for this fixture. Use your own server-side account labels and tune limits for your usual traffic.
+
+For multiple processes, see [RedisGuard](https://github.com/dasante78/paxarc/blob/main/SHARED.md) and the [two-runtime test](https://github.com/dasante78/paxarc/blob/main/tests/test_shared.py). The volume counter stays local to each monitor.
+
 ## Verify containment
 
 Run the same check on a fresh instance in each mode. The check first requests a protected sample report. It still returns 200 after collection alone. The fourth distinct permission denial within 60 seconds completes the match. Both examples keep the health check and decoy available.
 
 | Fixture mode | Report after match | Extra guard events | Local records with probes off / on |
 | --- | --- | --- | --- |
-| Default observe | 200 | paxarc.contain_observe | 26 / 27 |
-| Enforce | 403 | paxarc.contain_start and paxarc.contain_block | 27 / 28 |
+| Default observe | 200 | paxarc.contain_observe | 27 / 28 |
+| Enforce | 403 | paxarc.contain_start and paxarc.contain_block | 28 / 29 |
 
 To repeat in enforce mode, set `export PAXARC_FIXTURE_MODE=enforce` in **both** terminals, restart the server and run the check again. The same restriction lasts five minutes. This setting belongs to the local examples. In your app explicitly attach the guard only to authenticated operations and preserve all existing authorization checks.
 

@@ -101,5 +101,5 @@ for (let i = 0; i < 2; i++) {
 assert.equal((await fetch(base + links.archive, {method:"HEAD"})).status, 200);
 console.log(enforce ? "Enforced. One start and one block event." : "Observed. One match, report still accessible.");
 await health();
-console.log("Health unchanged. Expect 23 linked records, one decoy key alert and one permission probe alert.");
+console.log("Health unchanged. Expect 23 linked records, one decoy key alert, one bulk-access warning and one permission probe alert.");
 console.log("With file probe alerts enabled, expect one additional independent warning.");

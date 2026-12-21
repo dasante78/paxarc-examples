@@ -3,8 +3,9 @@
 import os
 
 from fastapi import Depends, FastAPI, Request, Response
+from starlette.background import BackgroundTask
 
-from paxarc import DecoyKey, SessionGuard, install_decoy
+from paxarc import DecoyKey, SessionGuard, VolumeMonitor, install_decoy
 
 app = FastAPI()
 service = "example-fastapi"
@@ -18,6 +19,7 @@ operations = {
 }
 # This disposable local app represents exactly one simulated verified session.
 # In production read an opaque, non-secret label from trusted auth middleware.
+volume = VolumeMonitor(service=service, count_limit=2, webhook=webhook)
 guard = SessionGuard(
     service=service,
     actions=list(operations.values()),
@@ -35,7 +37,16 @@ guard = SessionGuard(
     "/fixture-report", dependencies=[Depends(guard.protect)], include_in_schema=False
 )
 async def report():
-    return Response("Fixture report")
+    data = b"Fixture report"
+    return Response(
+        data,
+        background=BackgroundTask(
+            volume.completed,
+            workspace="fixture-team",
+            account="fixture-account",
+            bytes_sent=len(data),
+        ),
+    )
 
 
 @app.post("/fixture-permissions/{name}", include_in_schema=False)

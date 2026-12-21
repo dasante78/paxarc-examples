@@ -1,5 +1,5 @@
 import {createServer} from "node:http";
-import {DecoyKey, SessionGuard, installDecoy} from "@paxarc/basic";
+import {DecoyKey, SessionGuard, VolumeMonitor, installDecoy} from "@paxarc/basic";
 
 const service = "example-node";
 const webhook = process.env.PAXARC_WEBHOOK || undefined;
@@ -10,6 +10,7 @@ const operations = new Map([
 ]);
 // This loopback app represents one synthetic session. Never share a fixed
 // identity across real users. Use verified auth middleware in production.
+const volume = new VolumeMonitor({service, countLimit: 2, webhook});
 const guard = new SessionGuard({
   service, actions: [...operations.values()], webhook,
   mode: process.env.PAXARC_FIXTURE_MODE ?? "observe",
@@ -30,7 +31,13 @@ const decoy = installDecoy({
 });
 const server = createServer((req, res) => decoy(req, res, () => {
   if (req.url === "/fixture-report" && req.method === "GET") {
-    guard.protect(req, res, () => res.end("Fixture report"));
+    guard.protect(req, res, () => {
+      const data = "Fixture report";
+      res.once("finish", () => volume.completed({
+        workspace: "fixture-team", account: "fixture-account", bytesSent: Buffer.byteLength(data),
+      }));
+      res.end(data);
+    });
   } else if (req.url === "/health") {
     res.writeHead(200, {"Content-Type": "application/json"});
     res.end(JSON.stringify({ok: true}));
