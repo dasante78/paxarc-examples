@@ -1,8 +1,11 @@
 import {createServer} from "node:http";
-import {installDecoy} from "@paxarc/basic";
+import {DecoyKey, installDecoy} from "@paxarc/basic";
 
+const service = "example-node";
+const webhook = process.env.PAXARC_WEBHOOK || undefined;
+const decoyKey = new DecoyKey({service, webhook});
 const decoy = installDecoy({
-  service: "example-node",
+  service, webhook, decoyKey, completionAlerts: true,
   path: process.env.PAXARC_PATH,
   timelines: true,
   changelog: true,
@@ -10,12 +13,15 @@ const decoy = installDecoy({
   labyrinth: true,
   honeypots: true,
   noticePath: process.env.PAXARC_NOTICE_PATH,
-  webhook: process.env.PAXARC_WEBHOOK || undefined,
 });
 const server = createServer((req, res) => decoy(req, res, () => {
   if (req.url === "/health") {
     res.writeHead(200, {"Content-Type": "application/json"});
     res.end(JSON.stringify({ok: true}));
+  } else if (req.url === "/fixture-protected" && req.method === "GET") {
+    // Local fixture rejects every key. Use your existing failure branch in an app.
+    decoyKey.observeRejected(req.headers["x-api-key"]);
+    res.writeHead(401).end("Access denied");
   } else {
     res.writeHead(404).end();
   }

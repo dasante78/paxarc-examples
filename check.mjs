@@ -43,5 +43,13 @@ const headers = {"X-Recovery-Round": state.token, "X-Recovery-Cell": String(stat
 assert.equal((await (await post("move", headers)).json()).moves, 1);
 assert.equal((await post("move", headers)).status, 409);
 assert.equal((await post("redeem", {"X-Recovery-Code": "fixture"})).status, 403);
+assert.equal(links.key, tagged(path + "?record=key"));
+const {api_key: marker} = await (await fetch(base + links.key)).json();
+assert.match(marker, /^mtk_[0-9a-f]{64}$/);
+for (const value of ["fixture", marker, marker]) {
+  const response = await fetch(base + "/fixture-protected", {headers: {"X-API-Key": value}});
+  assert.equal(response.status, 401);
+  assert.equal(await response.text(), "Access denied");
+}
 await health();
-console.log("Health unchanged. Verified changelog, retired route, honeypot and puzzle. Look for 11 records sharing a timeline ID and no canary.");
+console.log("Health unchanged. Expect 12 linked records and one independent decoy key alert on a fresh server.");

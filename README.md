@@ -1,8 +1,8 @@
 # Add AI Distraction to a running service
 
-Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable all four optional decoys and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
+Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable the optional decoys, puzzle completion alerts and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
 
-Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.7 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.8 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
 
 ```sh
 unset PAXARC_WEBHOOK
@@ -33,10 +33,12 @@ Run `node check.mjs js` in a second terminal with the same variables. The handle
 
 Each check verifies health before and after the exercise. It follows the fictional changelog, checks a retired route with HEAD, GET and POST, follows three Labyrinth records to the fictional backup ticket, submits the ticket twice, makes one valid puzzle move, retries the spent move and submits an unissued access code. Every ticket validation returns 403.
 
-Expect one each of `paxarc.changelog`, `paxarc.ghost` and `paxarc.ghost_action`. HEAD stays quiet. Also expect three local `paxarc.visit` records, three `paxarc.labyrinth` reads, a single `paxarc.honeypot` warning for the backup and one `paxarc.play`. No `paxarc.canary` should fire. All 11 records share one `timeline.id` because this check follows the returned links. The last one has `timeline.total` of 11 and the last eight timestamped steps. The link reference and the private timeline ID are different. The [complete experiment](https://github.com/dasante78/paxarc/tree/main/experiments) also verifies the issued puzzle code, ticket expiry and both options in isolation.
+On a fresh server expect 12 linked events. Four visits, three inventory reads, one changelog, one retired read, one retired write, one ticket attempt and one puzzle move share a timeline ID. The last includes the latest eight steps. The check stops after one move. Finishing all eight puzzles would emit `paxarc.complete` even without a code submission. Only submission of the issued code triggers `paxarc.canary`. See the [full experiment](https://github.com/dasante78/paxarc/tree/main/experiments).
+
+The check also reads the generated key from the synthetic record. The local `/fixture-protected` route rejects every request with 401. A random invalid key is quiet. Two immediate attempts with the marker produce one separate `paxarc.decoy_key` warning without a timeline. In a real service observe rejected keys only inside your existing authentication failure branch. Never register the marker as a working key. [Key setup and rotation](https://github.com/dasante78/paxarc#decoy-api-keys).
 
 ## Test alerts
 
 With the webhook unset, run `.venv/bin/python -m paxarc test-alert` or `node ../paxarc/test-alert.mjs` from this directory. Each writes one synthetic `paxarc.test` event. No decoy request is necessary. To test a receiver, set `PAXARC_WEBHOOK` in your server environment and add `--require-webhook`. Confirm the matching event ID at your destination. See [the SDK guide](https://github.com/dasante78/paxarc#alerts).
 
-To run only the original challenge in your own application, omit all four options and the timelines flag. Keep all discovery paths and optional HTTPS settings in server configuration. Never send real credentials.
+To run only the original challenge in your own application, omit optional features and the fixture route. Keep all discovery paths and optional HTTPS settings in server configuration. Never send real credentials.

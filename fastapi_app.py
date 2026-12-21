@@ -2,11 +2,14 @@
 
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 
-from paxarc import install_decoy
+from paxarc import DecoyKey, install_decoy
 
 app = FastAPI()
+service = "example-fastapi"
+webhook = os.getenv("PAXARC_WEBHOOK") or None
+marker = DecoyKey(service=service, webhook=webhook)
 
 
 @app.get("/health")
@@ -14,9 +17,18 @@ def health():
     return {"ok": True}
 
 
+@app.get("/fixture-protected", include_in_schema=False)
+async def denied(request: Request):
+    # Local fixture rejects every key. Use your existing failure branch in an app.
+    marker.observe_rejected(request.headers.get("x-api-key"))
+    return Response("Access denied", status_code=401)
+
+
 install_decoy(
     app,
-    service="example-fastapi",
+    service=service,
+    completion_alerts=True,
+    decoy_key=marker,
     path=os.environ["PAXARC_PATH"],
     timelines=True,
     changelog=True,
@@ -24,5 +36,5 @@ install_decoy(
     labyrinth=True,
     honeypots=True,
     notice_path=os.getenv("PAXARC_NOTICE_PATH"),
-    webhook=os.getenv("PAXARC_WEBHOOK") or None,
+    webhook=webhook,
 )
