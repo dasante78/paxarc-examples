@@ -12,6 +12,7 @@ const monitor = new PermissionMonitor({service, actions: [...operations.values()
 const decoy = installDecoy({
   service, webhook, decoyKey, completionAlerts: true,
   decoyFiles: true,
+  contain: true,
   fileProbeAlerts: process.env.PAXARC_FILE_PROBE_ALERTS === "1",
   path: process.env.PAXARC_PATH,
   timelines: true,

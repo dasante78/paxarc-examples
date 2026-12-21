@@ -28,7 +28,20 @@ const read = async name => {
 const config = await read("config.json");
 assert.equal((await read("inventory.json")).links.inventory, links.inventory);
 assert.equal((await read("maintenance.json")).links["backups.json"], files["backups.json"]);
-assert.equal((await read("backups.json")).links.backup, links.backup);
+const manifest = await read("backups.json");
+assert.equal(manifest.links.backup, links.backup);
+assert.equal(manifest.links.archive, links.archive);
+const staging = await (await fetch(base + links.archive)).json();
+const job = await (await post(staging.action, {}, links.archive)).json();
+assert.equal(job.state, "queued");
+const scheduled = {"X-Recovery-Job": job.job};
+assert.equal((await (await post("status", scheduled)).json()).state, "packing");
+assert.equal((await (await post("status", scheduled)).json()).state, "ready");
+const restored = await (await post("collect", scheduled)).json();
+assert.equal(restored.source, manifest.data.snapshot);
+assert.equal(restored.volume, manifest.data.volume);
+assert.equal(restored.manifest.length, 2);
+assert.equal((await post("collect", scheduled)).status, 404);
 assert.equal((await read("recovery.json")).links.recovery, recovery);
 assert.ok(targets.includes(links.inventory) && targets.includes(links.backup));
 const retired = tagged("/fixture-v1/archive");
@@ -76,5 +89,5 @@ for (const op of ["billing", "billing", "export", "keys", "roles", "roles"]) {
 }
 assert.equal((await fetch(base + "/fixture-permissions/unknown", {method:"POST"})).status, 404);
 await health();
-console.log("Health unchanged. Expect 18 linked records, one decoy key alert and one permission probe alert.");
+console.log("Health unchanged. Expect 23 linked records, one decoy key alert and one permission probe alert.");
 console.log("With file probe alerts enabled, expect one additional independent warning.");

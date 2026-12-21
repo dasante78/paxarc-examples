@@ -1,10 +1,12 @@
-# AI Distraction and AI Detect
+# Distract. Detect. Contain.
+
+[AI Contain](https://paxarc.com/ai-contain/) adds two fictional jobs on the same decoy path. Both examples enable it. The check follows the backup manifest, queues a snapshot restore, checks status twice and collects a synthetic manifest once. No job runs on your infrastructure. The inventory export is covered by the SDK tests.
 
 Each app includes an independent [AI Detect](https://paxarc.com/ai-detect/) example. One monitor listens for confirmed denials for a synthetic account in a synthetic workspace. The four fixture operations always return 403. A real app must use its server-side identity and authorization policy. Never copy fixture identities or take labels from a request.
 
 Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable the optional decoys, puzzle completion alerts and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
 
-Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.10 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.11 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
 
 ```sh
 unset PAXARC_WEBHOOK
@@ -36,7 +38,7 @@ Run `node check.mjs js` in a second terminal with the same variables. The handle
 
 Each check verifies health before and after the exercise. It follows the fictional changelog, checks a retired route with HEAD, GET and POST, follows three Labyrinth records to the fictional backup ticket, submits the ticket twice, makes one valid puzzle move, retries the spent move and submits an unissued access code. Every ticket validation returns 403.
 
-On a fresh server expect 18 linked events. Five visits, five file reads, three inventory reads, one changelog, one retired read, one retired write, one ticket attempt and one puzzle move share a timeline ID. The last includes the latest eight steps. The check stops after one move. Finishing all eight puzzles would emit `paxarc.complete` even without a code submission. Only submission of the issued code triggers `paxarc.canary`. See the [full experiment](https://github.com/dasante78/paxarc/tree/main/experiments).
+On a fresh server expect 23 linked events. Six visits, five file reads, three inventory reads, one changelog, one retired read, one retired write, one ticket attempt, four job transitions and one puzzle move share a timeline ID. The last includes the latest eight steps. The check stops after one move. Finishing all eight puzzles would emit `paxarc.complete` even without a code submission. Only submission of the issued code triggers `paxarc.canary`. See the [full experiment](https://github.com/dasante78/paxarc/tree/main/experiments).
 
 The files are virtual JSON records. The configuration carries the same powerless marker as the key record. Each read logs `paxarc.file`. The check also makes two HEAD requests to sensitive paths on the local fixture. Both return the host's 404. First run with file probe alerts off. Then set `export PAXARC_FILE_PROBE_ALERTS=1` in the server terminal, restart and repeat the check. Look for one extra `paxarc.file_probe` warning without a timeline. The observer reports the first match and suppresses repeats for 60 seconds.
 
@@ -44,7 +46,7 @@ The check also reads the generated key from the synthetic record. The local `/fi
 
 ## Verify the grouped alert
 
-The same check sends six POST requests for billing, billing again, export, keys, roles and roles again. The fourth distinct denial produces one `paxarc.permission_probe` warning. Expect the fixed action names, a count of four, a temporary group label and no decoy timeline or raw identifiers. The unrelated 404 stays quiet. With file probe alerts off, expect 20 total local events per fresh server. With probes on, expect 21. Restart between runs to clear the cooldown.
+The same check sends six POST requests for billing, billing again, export, keys, roles and roles again. The fourth distinct denial produces one `paxarc.permission_probe` warning. Expect the fixed action names, a count of four, a temporary group label and no decoy timeline or raw identifiers. The unrelated 404 stays quiet. With file probe alerts off, expect 25 total local events per fresh server. With probes on, expect 26. Restart between runs to clear the cooldown.
 
 ## Test alerts
 
