@@ -2,14 +2,15 @@
 
 [AI Contain](https://paxarc.com/ai-contain/) adds two fictional jobs on the same decoy path. Both examples enable it. The check follows the backup manifest, queues a snapshot restore, checks status twice and collects a synthetic manifest once. No job runs on your infrastructure. The inventory export is covered by the SDK tests.
 
-Each app includes an independent [AI Detect](https://paxarc.com/ai-detect/) example. One monitor listens for confirmed denials for a synthetic account in a synthetic workspace. The four fixture operations always return 403. A real app must use its server-side identity and authorization policy. Never copy fixture identities or take labels from a request.
+Both apps connect [AI Detect](https://paxarc.com/ai-detect/) to [SessionGuard](https://github.com/dasante78/paxarc/blob/main/GUARD.md) using a single simulated session. **Loopback only.** Every caller shares one fixture identity. The four fixture operations always return 403. A real app must use its server-side identity and authorization policy. Never copy fixture identities or take labels from a request.
 
 Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable the optional decoys, puzzle completion alerts and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
 
-Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.11 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.12 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
 
 ```sh
 unset PAXARC_WEBHOOK
+unset PAXARC_FIXTURE_MODE
 unset PAXARC_FILE_PROBE_ALERTS
 export PAXARC_NOTICE_PATH=/fixture-metadata
 export PAXARC_PATH=/fixture-only
@@ -46,7 +47,18 @@ The check also reads the generated key from the synthetic record. The local `/fi
 
 ## Verify the grouped alert
 
-The same check sends six POST requests for billing, billing again, export, keys, roles and roles again. The fourth distinct denial produces one `paxarc.permission_probe` warning. Expect the fixed action names, a count of four, a temporary group label and no decoy timeline or raw identifiers. The unrelated 404 stays quiet. With file probe alerts off, expect 25 total local events per fresh server. With probes on, expect 26. Restart between runs to clear the cooldown.
+The same check sends six POST requests for billing, billing again, export, keys, roles and roles again. The fourth distinct denial produces one `paxarc.permission_probe` warning. Expect the fixed action names, a count of four, a temporary group label and no decoy timeline or raw identifiers. The unrelated 404 stays quiet. Restart between runs to clear the cooldown.
+
+## Verify containment
+
+Run the same check on a fresh instance in each mode. The check first requests a protected sample report. It still returns 200 after collection alone. The fourth distinct permission denial within 60 seconds completes the match. Both examples keep the health check and decoy available.
+
+| Fixture mode | Report after match | Extra guard events | Local records with probes off / on |
+| --- | --- | --- | --- |
+| Default observe | 200 | paxarc.contain_observe | 26 / 27 |
+| Enforce | 403 | paxarc.contain_start and paxarc.contain_block | 27 / 28 |
+
+To repeat in enforce mode, set `export PAXARC_FIXTURE_MODE=enforce` in **both** terminals, restart the server and run the check again. The same restriction lasts five minutes. This setting belongs to the local examples. In your app explicitly attach the guard only to authenticated operations and preserve all existing authorization checks.
 
 ## Test alerts
 

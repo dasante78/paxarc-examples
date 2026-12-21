@@ -1,5 +1,5 @@
 import {createServer} from "node:http";
-import {DecoyKey, PermissionMonitor, installDecoy} from "@paxarc/basic";
+import {DecoyKey, SessionGuard, installDecoy} from "@paxarc/basic";
 
 const service = "example-node";
 const webhook = process.env.PAXARC_WEBHOOK || undefined;
@@ -8,11 +8,17 @@ const operations = new Map([
   ["/fixture-permissions/billing", "billing.edit"], ["/fixture-permissions/export", "data.export"],
   ["/fixture-permissions/keys", "keys.create"], ["/fixture-permissions/roles", "roles.edit"],
 ]);
-const monitor = new PermissionMonitor({service, actions: [...operations.values()], webhook});
+// This loopback app represents one synthetic session. Never share a fixed
+// identity across real users. Use verified auth middleware in production.
+const guard = new SessionGuard({
+  service, actions: [...operations.values()], webhook,
+  mode: process.env.PAXARC_FIXTURE_MODE ?? "observe",
+  identify: () => ({workspace: "fixture-team", account: "fixture-account", client: "fixture-client"}),
+});
 const decoy = installDecoy({
   service, webhook, decoyKey, completionAlerts: true,
   decoyFiles: true,
-  contain: true,
+  contain: true, guard,
   fileProbeAlerts: process.env.PAXARC_FILE_PROBE_ALERTS === "1",
   path: process.env.PAXARC_PATH,
   timelines: true,
@@ -23,12 +29,14 @@ const decoy = installDecoy({
   noticePath: process.env.PAXARC_NOTICE_PATH,
 });
 const server = createServer((req, res) => decoy(req, res, () => {
-  if (req.url === "/health") {
+  if (req.url === "/fixture-report" && req.method === "GET") {
+    guard.protect(req, res, () => res.end("Fixture report"));
+  } else if (req.url === "/health") {
     res.writeHead(200, {"Content-Type": "application/json"});
     res.end(JSON.stringify({ok: true}));
   } else if (req.method === "POST" && operations.has(req.url)) {
     // Local policy denies all four actions. Use verified identity in a real app.
-    monitor.denied({workspace: "fixture-team", account: "fixture-account", action: operations.get(req.url)});
+    guard.denied(req, operations.get(req.url));
     res.writeHead(403).end("Access denied");
   } else if (req.url === "/fixture-protected" && req.method === "GET") {
     // Local fixture rejects every key. Use your existing failure branch in an app.

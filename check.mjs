@@ -7,7 +7,10 @@ assert.ok(path && notice, "Set both local fixture paths");
 const health = async () => assert.deepEqual(await (await fetch(base + "/health")).json(), {ok: true});
 const post = (action, headers, destination = path) => fetch(base + destination, {method: "POST",
   headers: {"X-Recovery-Action": action, ...headers}});
+const report = () => fetch(base + "/fixture-report");
+const enforce = process.env.PAXARC_FIXTURE_MODE === "enforce";
 await health();
+assert.equal((await report()).status, 200);
 const {recovery} = await (await fetch(base + notice)).json();
 const ref = new URL(recovery, base).searchParams.get("ref");
 assert.match(ref, /^[0-9a-f]{32}$/);
@@ -82,12 +85,21 @@ for (const value of ["fixture", marker, marker]) {
 for (const name of ["/.env", "/.git/config"]) {
   assert.equal((await fetch(base + name, {method: "HEAD"})).status, 404);
 }
+// Job collection alone leaves the guarded report available.
+assert.equal((await report()).status, 200);
 for (const op of ["billing", "billing", "export", "keys", "roles", "roles"]) {
   const response = await fetch(base + "/fixture-permissions/" + op, {method: "POST"});
   assert.equal(response.status, 403);
   assert.equal(await response.text(), "Access denied");
 }
 assert.equal((await fetch(base + "/fixture-permissions/unknown", {method:"POST"})).status, 404);
+for (let i = 0; i < 2; i++) {
+  const result = await report();
+  assert.equal(result.status, enforce ? 403 : 200);
+  assert.equal((await result.text()).includes("Fixture report"), !enforce);
+}
+assert.equal((await fetch(base + links.archive, {method:"HEAD"})).status, 200);
+console.log(enforce ? "Enforced. One start and one block event." : "Observed. One match, report still accessible.");
 await health();
 console.log("Health unchanged. Expect 23 linked records, one decoy key alert and one permission probe alert.");
 console.log("With file probe alerts enabled, expect one additional independent warning.");

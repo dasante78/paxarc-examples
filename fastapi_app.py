@@ -2,9 +2,9 @@
 
 import os
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 
-from paxarc import DecoyKey, PermissionMonitor, install_decoy
+from paxarc import DecoyKey, SessionGuard, install_decoy
 
 app = FastAPI()
 service = "example-fastapi"
@@ -16,19 +16,36 @@ operations = {
     "keys": "keys.create",
     "roles": "roles.edit",
 }
-monitor = PermissionMonitor(
-    service=service, actions=list(operations.values()), webhook=webhook
+# This disposable local app represents exactly one simulated verified session.
+# In production read an opaque, non-secret label from trusted auth middleware.
+guard = SessionGuard(
+    service=service,
+    actions=list(operations.values()),
+    webhook=webhook,
+    mode=os.getenv("PAXARC_FIXTURE_MODE", "observe"),
+    identify=lambda _: {
+        "workspace": "fixture-team",
+        "account": "fixture-account",
+        "client": "fixture-client",
+    },
 )
 
 
+@app.get(
+    "/fixture-report", dependencies=[Depends(guard.protect)], include_in_schema=False
+)
+async def report():
+    return Response("Fixture report")
+
+
 @app.post("/fixture-permissions/{name}", include_in_schema=False)
-async def restricted(name: str):
+async def restricted(name: str, request: Request):
     # Disposable fixture. In your app, use the authenticated account and workspace.
     action = operations.get(name)
     if not action:
         return Response(status_code=404)
     # The fixture's policy always denies these four actions.
-    monitor.denied(workspace="fixture-team", account="fixture-account", action=action)
+    guard.denied(request, action)
     return Response("Access denied", status_code=403)
 
 
@@ -50,6 +67,7 @@ install_decoy(
     completion_alerts=True,
     decoy_files=True,
     contain=True,
+    guard=guard,
     file_probe_alerts=os.getenv("PAXARC_FILE_PROBE_ALERTS") == "1",
     decoy_key=marker,
     path=os.environ["PAXARC_PATH"],
