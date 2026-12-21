@@ -1,8 +1,10 @@
-# Add AI Distraction to a running service
+# AI Distraction and AI Detect
+
+Each app includes an independent [AI Detect](https://paxarc.com/ai-detect/) example. One monitor listens for confirmed denials for a synthetic account in a synthetic workspace. The four fixture operations always return 403. A real app must use its server-side identity and authorization policy. Never copy fixture identities or take labels from a request.
 
 Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable the optional decoys, puzzle completion alerts and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
 
-Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.9 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.10 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
 
 ```sh
 unset PAXARC_WEBHOOK
@@ -39,6 +41,10 @@ On a fresh server expect 18 linked events. Five visits, five file reads, three i
 The files are virtual JSON records. The configuration carries the same powerless marker as the key record. Each read logs `paxarc.file`. The check also makes two HEAD requests to sensitive paths on the local fixture. Both return the host's 404. First run with file probe alerts off. Then set `export PAXARC_FILE_PROBE_ALERTS=1` in the server terminal, restart and repeat the check. Look for one extra `paxarc.file_probe` warning without a timeline. The observer reports the first match and suppresses repeats for 60 seconds.
 
 The check also reads the generated key from the synthetic record. The local `/fixture-protected` route rejects every request with 401. A random invalid key is quiet. Two immediate attempts with the marker produce one separate `paxarc.decoy_key` warning without a timeline. In a real service observe rejected keys only inside your existing authentication failure branch. Never register the marker as a working key. [Key setup and rotation](https://github.com/dasante78/paxarc#decoy-api-keys).
+
+## Verify the grouped alert
+
+The same check sends six POST requests for billing, billing again, export, keys, roles and roles again. The fourth distinct denial produces one `paxarc.permission_probe` warning. Expect the fixed action names, a count of four, a temporary group label and no decoy timeline or raw identifiers. The unrelated 404 stays quiet. With file probe alerts off, expect 20 total local events per fresh server. With probes on, expect 21. Restart between runs to clear the cooldown.
 
 ## Test alerts
 

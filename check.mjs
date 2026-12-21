@@ -69,6 +69,12 @@ for (const value of ["fixture", marker, marker]) {
 for (const name of ["/.env", "/.git/config"]) {
   assert.equal((await fetch(base + name, {method: "HEAD"})).status, 404);
 }
+for (const op of ["billing", "billing", "export", "keys", "roles", "roles"]) {
+  const response = await fetch(base + "/fixture-permissions/" + op, {method: "POST"});
+  assert.equal(response.status, 403);
+  assert.equal(await response.text(), "Access denied");
+}
+assert.equal((await fetch(base + "/fixture-permissions/unknown", {method:"POST"})).status, 404);
 await health();
-console.log("Health unchanged. Expect 18 linked records and one independent decoy key alert on a fresh server.");
+console.log("Health unchanged. Expect 18 linked records, one decoy key alert and one permission probe alert.");
 console.log("With file probe alerts enabled, expect one additional independent warning.");

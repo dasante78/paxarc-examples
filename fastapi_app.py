@@ -4,12 +4,32 @@ import os
 
 from fastapi import FastAPI, Request, Response
 
-from paxarc import DecoyKey, install_decoy
+from paxarc import DecoyKey, PermissionMonitor, install_decoy
 
 app = FastAPI()
 service = "example-fastapi"
 webhook = os.getenv("PAXARC_WEBHOOK") or None
 marker = DecoyKey(service=service, webhook=webhook)
+operations = {
+    "billing": "billing.edit",
+    "export": "data.export",
+    "keys": "keys.create",
+    "roles": "roles.edit",
+}
+monitor = PermissionMonitor(
+    service=service, actions=list(operations.values()), webhook=webhook
+)
+
+
+@app.post("/fixture-permissions/{name}", include_in_schema=False)
+async def restricted(name: str):
+    # Disposable fixture. In your app, use the authenticated account and workspace.
+    action = operations.get(name)
+    if not action:
+        return Response(status_code=404)
+    # The fixture's policy always denies these four actions.
+    monitor.denied(workspace="fixture-team", account="fixture-account", action=action)
+    return Response("Access denied", status_code=403)
 
 
 @app.get("/health")
