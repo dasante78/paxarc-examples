@@ -1,8 +1,13 @@
 import {createServer} from "node:http";
-import {protect} from "@paxarc/basic";
+import {installDecoy} from "@paxarc/basic";
 
-const arcade = protect({repo: "example/javascript", webhook: process.env.PAXARC_WEBHOOK});
-const server = createServer((req, res) => arcade(req, res, () => {
+const decoy = installDecoy({
+  service: "example-node",
+  path: process.env.PAXARC_PATH,
+  noticePath: process.env.PAXARC_NOTICE_PATH,
+  webhook: process.env.PAXARC_WEBHOOK || undefined,
+});
+const server = createServer((req, res) => decoy(req, res, () => {
   if (req.url === "/health") {
     res.writeHead(200, {"Content-Type": "application/json"});
     res.end(JSON.stringify({ok: true}));
@@ -10,4 +15,4 @@ const server = createServer((req, res) => arcade(req, res, () => {
     res.writeHead(404).end();
   }
 }));
-server.listen(8041, "127.0.0.1", () => console.log("http://127.0.0.1:8041/_arcade/"));
+server.listen(8041, "127.0.0.1", () => console.log("Example on loopback port 8041"));

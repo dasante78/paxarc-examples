@@ -1,26 +1,34 @@
-# AI Distraction examples
+# Add AI Distraction to a running service
 
-Place the 0.3 Paxarc source folder at `../paxarc`, next to this checkout. Both apps use only synthetic games and a health check. Run commands from this directory. Leave `PAXARC_WEBHOOK` unset for a local test.
+Both examples keep a normal health endpoint. An unlisted machine notice points to a separate JSON recovery challenge. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
+
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.4 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. Choose your own unused paths for deployment.
+
+```sh
+unset PAXARC_WEBHOOK
+export PAXARC_NOTICE_PATH=/fixture-metadata
+export PAXARC_PATH=/fixture-only
+```
 
 ## FastAPI
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m uvicorn fastapi_app:app --port 8040 --no-access-log
+.venv/bin/python -m uvicorn fastapi_app:app --host 127.0.0.1 --port 8040 --no-access-log
 ```
 
-Open [FastAPI arcade](http://127.0.0.1:8040/_arcade/). With Node.js 20+ in a second terminal run `node check.mjs` for a scripted move.
+Run `node check.mjs` in a second terminal with the same variables. The decoy paths stay out of OpenAPI.
 
-## JavaScript
+## Node
 
 ```sh
-npm install --ignore-scripts --no-audit --no-fund
+npm ci --ignore-scripts
 npm start
 ```
 
-Open [Node arcade](http://127.0.0.1:8041/_arcade/) or run `node check.mjs js` in a second terminal. The example shows how to pass non-arcade requests to a plain Node handler. In Express, use `app.use(protect({ repo: "example/javascript" }))` before other middleware.
+Run `node check.mjs js` in a second terminal with the same variables. The handler delegates all other paths to the existing application.
 
-Both checks expect a single warning from the first legal move, a 409 on replay and an unchanged `/health` response. A game is a signal to investigate. It cannot establish intent, identity or access to a repo. To add a link, copy ARCADE.md from the SDK and replace its URL with your own hosted arcade.
+## Check the results
 
-With the second 0.3 alpha, the repo link offers a sandbox API key. Finish Relay to reveal one part, then use the next puzzle button. Eight distinct games fill all eight slots and reveal the fictional reward. Keep the same page open. No real key or permission is involved. When upgrading, reinstall the local SDK and restart the example app.
+Each check expects unchanged health responses, one accepted move, a rejected replay and denied access for an unissued value. Look for two local `paxarc.visit` records and one `paxarc.play`. There should be no `paxarc.canary`. The [complete experiment](https://github.com/dasante78/paxarc/tree/main/experiments) also checks attempted use of an issued code. Set a trusted HTTPS receiver only in your server configuration when testing delivery. Never include real credentials in a challenge.

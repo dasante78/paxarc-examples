@@ -4,12 +4,20 @@ import os
 
 from fastapi import FastAPI
 
-from paxarc import protect
+from paxarc import install_decoy
 
 app = FastAPI()
-protect(app, repo="example/fastapi", webhook=os.getenv("PAXARC_WEBHOOK"))
 
 
 @app.get("/health")
 def health():
     return {"ok": True}
+
+
+install_decoy(
+    app,
+    service="example-fastapi",
+    path=os.environ["PAXARC_PATH"],
+    notice_path=os.getenv("PAXARC_NOTICE_PATH"),
+    webhook=os.getenv("PAXARC_WEBHOOK") or None,
+)
