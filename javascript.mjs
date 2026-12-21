@@ -4,6 +4,8 @@ import {installDecoy} from "@paxarc/basic";
 const decoy = installDecoy({
   service: "example-node",
   path: process.env.PAXARC_PATH,
+  labyrinth: true,
+  honeytokens: true,
   noticePath: process.env.PAXARC_NOTICE_PATH,
   webhook: process.env.PAXARC_WEBHOOK || undefined,
 });
