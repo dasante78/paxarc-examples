@@ -10,6 +10,17 @@ const post = (action, headers) => fetch(base + path, {method: "POST",
 await health();
 assert.equal((await (await fetch(base + notice)).json()).recovery, path);
 const {links} = await (await fetch(base + path)).json();
+assert.equal(links.changelog, path + "?record=changelog");
+const {releases} = await (await fetch(base + links.changelog)).json();
+const targets = releases.flatMap(entry => entry.paths);
+assert.ok(targets.includes(links.inventory) && targets.includes(links.backup));
+const retired = "/fixture-v1/archive";
+assert.ok(targets.includes(retired) && targets.includes("/fixture-v1/report"));
+for (const method of ["HEAD", "GET", "POST"]) {
+  const response = await fetch(base + retired, {method});
+  assert.equal(response.status, 410);
+  if (method !== "HEAD") assert.deepEqual(await response.json(), {error: "Endpoint retired"});
+}
 let next = links;
 for (const name of ["inventory", "snapshots", "storage"]) {
   assert.equal(next[name], path + "?record=" + name);
@@ -29,4 +40,4 @@ assert.equal((await (await post("move", headers)).json()).moves, 1);
 assert.equal((await post("move", headers)).status, 409);
 assert.equal((await post("redeem", {"X-Recovery-Code": "fixture"})).status, 403);
 await health();
-console.log("Health unchanged. Expect three visits, three labyrinth reads, one honeypot, one play and no canary.");
+console.log("Health unchanged. Verified changelog, retired route, honeypot and puzzle. Check the server for ten records and no canary.");
