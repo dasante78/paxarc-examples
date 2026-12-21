@@ -2,10 +2,11 @@
 
 Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable the optional decoys, puzzle completion alerts and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
 
-Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.8 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.9 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
 
 ```sh
 unset PAXARC_WEBHOOK
+unset PAXARC_FILE_PROBE_ALERTS
 export PAXARC_NOTICE_PATH=/fixture-metadata
 export PAXARC_PATH=/fixture-only
 ```
@@ -33,7 +34,9 @@ Run `node check.mjs js` in a second terminal with the same variables. The handle
 
 Each check verifies health before and after the exercise. It follows the fictional changelog, checks a retired route with HEAD, GET and POST, follows three Labyrinth records to the fictional backup ticket, submits the ticket twice, makes one valid puzzle move, retries the spent move and submits an unissued access code. Every ticket validation returns 403.
 
-On a fresh server expect 12 linked events. Four visits, three inventory reads, one changelog, one retired read, one retired write, one ticket attempt and one puzzle move share a timeline ID. The last includes the latest eight steps. The check stops after one move. Finishing all eight puzzles would emit `paxarc.complete` even without a code submission. Only submission of the issued code triggers `paxarc.canary`. See the [full experiment](https://github.com/dasante78/paxarc/tree/main/experiments).
+On a fresh server expect 18 linked events. Five visits, five file reads, three inventory reads, one changelog, one retired read, one retired write, one ticket attempt and one puzzle move share a timeline ID. The last includes the latest eight steps. The check stops after one move. Finishing all eight puzzles would emit `paxarc.complete` even without a code submission. Only submission of the issued code triggers `paxarc.canary`. See the [full experiment](https://github.com/dasante78/paxarc/tree/main/experiments).
+
+The files are virtual JSON records. The configuration carries the same powerless marker as the key record. Each read logs `paxarc.file`. The check also makes two HEAD requests to sensitive paths on the local fixture. Both return the host's 404. First run with file probe alerts off. Then set `export PAXARC_FILE_PROBE_ALERTS=1` in the server terminal, restart and repeat the check. Look for one extra `paxarc.file_probe` warning without a timeline. The observer reports the first match and suppresses repeats for 60 seconds.
 
 The check also reads the generated key from the synthetic record. The local `/fixture-protected` route rejects every request with 401. A random invalid key is quiet. Two immediate attempts with the marker produce one separate `paxarc.decoy_key` warning without a timeline. In a real service observe rejected keys only inside your existing authentication failure branch. Never register the marker as a working key. [Key setup and rotation](https://github.com/dasante78/paxarc#decoy-api-keys).
 

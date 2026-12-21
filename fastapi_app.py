@@ -28,6 +28,8 @@ install_decoy(
     app,
     service=service,
     completion_alerts=True,
+    decoy_files=True,
+    file_probe_alerts=os.getenv("PAXARC_FILE_PROBE_ALERTS") == "1",
     decoy_key=marker,
     path=os.environ["PAXARC_PATH"],
     timelines=True,

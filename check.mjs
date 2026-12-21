@@ -17,6 +17,19 @@ const {links} = await (await fetch(base + recovery)).json();
 assert.equal(links.changelog, tagged(path + "?record=changelog"));
 const {releases} = await (await fetch(base + links.changelog)).json();
 const targets = releases.flatMap(entry => entry.paths);
+assert.ok(targets.includes(links.files));
+const files = (await (await fetch(base + links.files)).json()).links;
+const read = async name => {
+  assert.equal(files[name], tagged(path + "?record=" + name));
+  const response = await fetch(base + files[name]);
+  assert.equal(response.status, 200);
+  return response.json();
+};
+const config = await read("config.json");
+assert.equal((await read("inventory.json")).links.inventory, links.inventory);
+assert.equal((await read("maintenance.json")).links["backups.json"], files["backups.json"]);
+assert.equal((await read("backups.json")).links.backup, links.backup);
+assert.equal((await read("recovery.json")).links.recovery, recovery);
 assert.ok(targets.includes(links.inventory) && targets.includes(links.backup));
 const retired = tagged("/fixture-v1/archive");
 assert.ok(targets.includes(retired) && targets.includes(tagged("/fixture-v1/report")));
@@ -46,10 +59,16 @@ assert.equal((await post("redeem", {"X-Recovery-Code": "fixture"})).status, 403)
 assert.equal(links.key, tagged(path + "?record=key"));
 const {api_key: marker} = await (await fetch(base + links.key)).json();
 assert.match(marker, /^mtk_[0-9a-f]{64}$/);
+assert.ok(config.api_key === marker);
 for (const value of ["fixture", marker, marker]) {
   const response = await fetch(base + "/fixture-protected", {headers: {"X-API-Key": value}});
   assert.equal(response.status, 401);
   assert.equal(await response.text(), "Access denied");
 }
+// These two loopback fixtures serve no real files.
+for (const name of ["/.env", "/.git/config"]) {
+  assert.equal((await fetch(base + name, {method: "HEAD"})).status, 404);
+}
 await health();
-console.log("Health unchanged. Expect 12 linked records and one independent decoy key alert on a fresh server.");
+console.log("Health unchanged. Expect 18 linked records and one independent decoy key alert on a fresh server.");
+console.log("With file probe alerts enabled, expect one additional independent warning.");
