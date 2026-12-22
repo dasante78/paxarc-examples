@@ -6,7 +6,7 @@ Both apps connect [AI Detect](https://paxarc.com/ai-detect/) to [SessionGuard](h
 
 Both examples keep a normal health endpoint. An unlisted machine notice points to a JSON recovery challenge, a finite, fictional service inventory and two fake retrieval tickets. Fictional release notes point to these resources and two unused routes. Both examples enable the optional decoys, puzzle completion alerts and attack timelines. The host serves no game page and never grants access. See the [SDK guide](https://github.com/dasante78/paxarc) for private inventory discovery, alerts and deployment limits.
 
-Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.13 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
+Clone [the SDK](https://github.com/dasante78/paxarc) as `paxarc` beside this `paxarc-examples` directory. Use the 0.14 adapter API with Python 3.11+ and Node 20+. In each local terminal, from this directory, prepare disposable fixture paths. The two ghost routes in the source are local fixtures only. For deployment, supply unused paths from your own server settings. Keep them distinct from every real API route.
 
 ```sh
 unset PAXARC_WEBHOOK
@@ -34,6 +34,18 @@ npm start
 ```
 
 Run `node check.mjs js` in a second terminal with the same variables. The handler delegates all other paths to the existing application.
+
+## Try all four extension points
+
+After the setup above, stop the example servers. These two scripts run in memory. They send no external notifications. The Python example uses the SDK test dependencies for the in-process client.
+
+```sh
+.venv/bin/python -m pip install '../paxarc[test]'
+.venv/bin/python extensions.py
+node extensions.mjs
+```
+
+Each script registers a fictional ledger, matches reads, routes matching events to a local inbox and checks a separate export policy. Observe prints `would_block` and lets the simulated export proceed. Enforce prints `block` and returns 403 for an export under review. Ordinary exports still succeed. A public ledger read alone cannot put a session under review. See [the extension contract](https://github.com/dasante78/paxarc/blob/main/EXTENSIONS.md).
 
 ## Check the results
 
